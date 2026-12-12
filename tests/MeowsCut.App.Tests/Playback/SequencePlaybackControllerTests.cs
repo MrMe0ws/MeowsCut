@@ -231,6 +231,42 @@ public class SequencePlaybackControllerTests
     }
 
     [Fact]
+    public void A_preview_copy_is_played_instead_of_the_source()
+    {
+        var project = Fake.Project(20);
+        var player = new FakeMediaPlayer();
+        var playback = new SequencePlaybackController(player) { PlayableFile = path => path + ".proxy.mp4" };
+
+        playback.Attach(project);
+        playback.Seek(S(7));
+
+        player.Source.Should().Be(project.Sources[0].FilePath + ".proxy.mp4");
+        player.Position.Should().Be(S(7), "время в копии то же, что в исходнике");
+    }
+
+    [Fact]
+    public void A_ready_copy_brings_the_player_back_at_the_same_place()
+    {
+        var (playback, player, project) = Create();
+        playback.Seek(S(9));
+
+        player.FailToOpen();
+
+        playback.FailedFile.Should().Be(project.Sources[0].FilePath);
+
+        playback.PlayableFile = path => path + ".proxy.mp4";
+        playback.ReloadPlayer();
+
+        playback.IsPlayerUnavailable.Should().BeFalse();
+        playback.FailedFile.Should().BeNull();
+        player.Source.Should().Be(project.Sources[0].FilePath + ".proxy.mp4");
+        player.Position.Should().Be(S(9));
+
+        playback.Play();
+        playback.IsPlaying.Should().BeTrue();
+    }
+
+    [Fact]
     public void Editing_during_pause_refreshes_the_shown_frame()
     {
         var project = Fake.Project(20);

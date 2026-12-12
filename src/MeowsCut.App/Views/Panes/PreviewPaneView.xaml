@@ -87,6 +87,39 @@
             </Grid>
         </Border>
 
+        <!-- Почему не играет и что с этим делается: копия для просмотра (ADR-54).
+             Поверх кадра, но вне увеличения — строка не должна уезжать вместе с ним. -->
+        <Border Grid.Row="1"
+                MaxWidth="560"
+                Margin="24,18"
+                Padding="12,8"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="#D9141416"
+                CornerRadius="6"
+                ToolTip="{loc:Tr ProxyPreparingHint}"
+                Visibility="{Binding ProxyStatus, Converter={StaticResource NullToVisibility}}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Path Width="16"
+                          Height="16"
+                          Margin="0,0,10,0"
+                          Stretch="Uniform"
+                          Style="{StaticResource Spinner}"
+                          Visibility="{Binding IsPreparingProxy, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock VerticalAlignment="Center"
+                               Foreground="White"
+                               Text="{Binding ProxyStatus}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+                <ProgressBar Height="4"
+                             Margin="0,8,0,0"
+                             Maximum="1"
+                             Value="{Binding ProxyProgress, Mode=OneWay}"
+                             Visibility="{Binding IsPreparingProxy, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </Border>
+
         <!-- Транспорт -->
         <Grid Grid.Row="2" Height="62" Margin="14,0">
             <Grid.ColumnDefinitions>

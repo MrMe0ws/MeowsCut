@@ -43,6 +43,12 @@ public sealed class AppPaths
     public string WaveformsDirectory => Path.Combine(LocalRoot, "waveforms");
 
     /// <summary>
+    /// Копии для предпросмотра — для файлов, которые Windows сама не играет.
+    /// Тяжелее кадров на порядки, поэтому чистятся по своему пределу (ADR-54).
+    /// </summary>
+    public string ProxiesDirectory => Path.Combine(LocalRoot, "proxies");
+
+    /// <summary>
     /// Записи с микрофона для ещё не сохранённого монтажа. Не во временной папке:
     /// запись — такой же исходник, как видео, и чистить её вместе с кэшем нельзя.
     /// У сохранённого черновика записи лежат рядом с ним.
@@ -81,6 +87,7 @@ public sealed class AppPaths
         Directory.CreateDirectory(TempDirectory);
         Directory.CreateDirectory(ThumbnailsDirectory);
         Directory.CreateDirectory(WaveformsDirectory);
+        Directory.CreateDirectory(ProxiesDirectory);
         Directory.CreateDirectory(AutosaveDirectory);
         Directory.CreateDirectory(RoamingRoot);
     }

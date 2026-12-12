@@ -8,7 +8,9 @@ using MeowsCut.App.Playback;
 using MeowsCut.App.Services;
 using MeowsCut.App.Timeline;
 using MeowsCut.Core.Abstractions;
+using MeowsCut.Core.Configuration;
 using MeowsCut.Core.Editing;
+using Microsoft.Extensions.Logging;
 
 namespace MeowsCut.App.ViewModels;
 
@@ -49,19 +51,29 @@ public sealed partial class PreviewViewModel : ObservableObject
     private Project? _project;
     private bool _syncingPlayhead;
 
+    private readonly IPreviewProxyService _proxies;
+    private readonly IAppSettingsStore _settings;
+    private readonly ILogger<PreviewViewModel> _logger;
+
     public PreviewViewModel(
         IThumbnailService thumbnails,
         ThumbnailImageCache cache,
         IUiDispatcher dispatcher,
-        TimelineViewModel timeline)
+        TimelineViewModel timeline,
+        IPreviewProxyService proxies,
+        IAppSettingsStore settings,
+        ILogger<PreviewViewModel> logger)
     {
         _thumbnails = thumbnails;
         _cache = cache;
         _dispatcher = dispatcher;
         _timeline = timeline;
+        _proxies = proxies;
+        _settings = settings;
+        _logger = logger;
 
         _player = new MediaElementPlayer();
-        _playback = new SequencePlaybackController(_player);
+        _playback = new SequencePlaybackController(_player) { PlayableFile = PlayableFile };
 
         // Шаг воспроизведения дёргается таймером интерфейса: сам контроллер
         // остаётся проверяемым без диспетчера и реального времени.
@@ -303,6 +315,7 @@ public sealed partial class PreviewViewModel : ObservableObject
 
     public void Attach(Project project)
     {
+        ResetProxies();
         _project = project;
         _playback.Attach(project);
         _audio.Attach(project);
@@ -325,6 +338,7 @@ public sealed partial class PreviewViewModel : ObservableObject
     {
         _timer.Stop();
         _cancellation?.Cancel();
+        ResetProxies();
         _playback.Detach();
         _audio.Detach();
 
@@ -449,6 +463,7 @@ public sealed partial class PreviewViewModel : ObservableObject
         if (UseFallbackFrames)
         {
             RequestFrame();
+            OnPlayerUnavailable();
         }
     }
 
@@ -477,7 +492,12 @@ public sealed partial class PreviewViewModel : ObservableObject
             return 0;
         }
 
-        return _project?.Find(clip.Clip.SourceId)?.Info.PrimaryVideo?.DisplayRotationClockwise ?? 0;
+        var source = _project?.Find(clip.Clip.SourceId);
+
+        // Копию ffmpeg уже развернул по метке: повернуть её ещё раз — положить на бок.
+        return source is null || PlaysViaProxy(source.FilePath)
+            ? 0
+            : source.Info.PrimaryVideo?.DisplayRotationClockwise ?? 0;
     }
 
     private void RefreshFraming()

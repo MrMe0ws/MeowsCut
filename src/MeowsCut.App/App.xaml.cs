@@ -69,6 +69,12 @@ public partial class App : Application
         var tempFactory = _host.Services.GetRequiredService<ITempWorkspaceFactory>();
         _ = Task.Run(() => tempFactory.CleanOrphans(TimeSpan.FromHours(24)), _shutdown.Token);
 
+        // Копии для просмотра весят сотни мегабайт: давние и лишние убираем сразу (ADR-54).
+        var proxies = _host.Services.GetRequiredService<IPreviewProxyService>();
+        _ = Task.Run(
+            () => proxies.TrimCache(current.ProxyCacheLimitBytes, TimeSpan.FromDays(current.ProxyCacheMaxAgeDays)),
+            _shutdown.Token);
+
         var shell = _host.Services.GetRequiredService<ShellViewModel>();
         await shell.InitializeAsync(CommandLine.FindFilePath(e.Args), _shutdown.Token);
 

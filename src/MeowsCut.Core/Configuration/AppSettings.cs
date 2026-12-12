@@ -33,6 +33,15 @@ public sealed record AppSettings
 
     public long ThumbnailCacheLimitBytes { get; init; } = 500L * 1024 * 1024;
 
+    /// <summary>
+    /// Предел кэша копий для просмотра. Копия 720p весит около 20 МБ на минуту
+    /// ролика: 3 ГБ — это два с половиной часа исходников.
+    /// </summary>
+    public long ProxyCacheLimitBytes { get; init; } = 3L * 1024 * 1024 * 1024;
+
+    /// <summary>Копии, которые не открывали столько дней, удаляются при запуске.</summary>
+    public int ProxyCacheMaxAgeDays { get; init; } = 14;
+
     public IReadOnlyList<string> RecentFiles { get; init; } = [];
 
     /// <summary>Микрофон для озвучки. null — системный по умолчанию.</summary>

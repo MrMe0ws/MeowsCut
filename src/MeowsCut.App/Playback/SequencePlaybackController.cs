@@ -63,6 +63,15 @@ public sealed class SequencePlaybackController
     /// <summary>Проигрыватель не смог открыть файл — нужен покадровый предпросмотр.</summary>
     public bool IsPlayerUnavailable => _playerBroken;
 
+    /// <summary>Файл, который проигрыватель не открыл, — для него и нужна копия.</summary>
+    public string? FailedFile { get; private set; }
+
+    /// <summary>
+    /// Что отдать проигрывателю вместо исходника: копию для просмотра, если она
+    /// есть (ADR-54). Время в копии то же, поэтому остальное не меняется.
+    /// </summary>
+    public Func<string, string> PlayableFile { get; set; } = path => path;
+
     public event EventHandler<TimeSpan>? PositionChanged;
 
     public event EventHandler? StateChanged;
@@ -83,6 +92,7 @@ public sealed class SequencePlaybackController
         _currentClip = null;
         _playerBroken = false;
         _awaitingOpen = false;
+        FailedFile = null;
 
         player.Opened += OnPlayerOpened;
         player.Failed += OnPlayerFailed;
@@ -294,7 +304,8 @@ public sealed class SequencePlaybackController
 
         ApplyClipSettings(target.Clip);
 
-        var needsOpen = !string.Equals(player.Source, source.FilePath, StringComparison.OrdinalIgnoreCase);
+        var playable = PlayableFile(source.FilePath);
+        var needsOpen = !string.Equals(player.Source, playable, StringComparison.OrdinalIgnoreCase);
 
         // Пока файл открывается, позицию задавать бесполезно: проигрыватель её отбросит.
         // Поэтому перемотки в этот момент копятся, а не теряются.
@@ -306,7 +317,7 @@ public sealed class SequencePlaybackController
             if (needsOpen)
             {
                 _awaitingOpen = true;
-                player.Open(source.FilePath);
+                player.Open(playable);
             }
 
             return;
@@ -558,10 +569,32 @@ public sealed class SequencePlaybackController
         }
     }
 
+    /// <summary>
+    /// Открыть текущий кадр заново — появилась копия для файла, который не открывался.
+    /// </summary>
+    public void ReloadPlayer()
+    {
+        if (_project is null)
+        {
+            return;
+        }
+
+        _playerBroken = false;
+        _awaitingOpen = false;
+        _pendingSeek = null;
+        _pendingPlay = false;
+        FailedFile = null;
+        player.Close();
+
+        Seek(Position);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private void OnPlayerFailed(object? sender, Exception error)
     {
         // Файл не открылся системным кодеком — переходим на кадры из ffmpeg.
         _playerBroken = true;
+        FailedFile = player.Source;
         _awaitingOpen = false;
         IsPlaying = false;
         StateChanged?.Invoke(this, EventArgs.Empty);

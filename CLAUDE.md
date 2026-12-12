@@ -61,4 +61,6 @@ Desktop-видеоредактор под Windows 10+: доска монтажа
 Озвучка с микрофона — NAudio/WASAPI в проекте `MeowsCut.Recording`, наружу только `IVoiceRecorder` (ADR-38).
 Интерфейс 2.0 (ADR-50): медиа слева, кадр, свойства вкладками справа, доска снизу; стили
 в `Resources/Design.*.xaml`, строка параметра — `ParamRow`, меню по правой кнопке и чип у клипа.
+Файлы, которые Windows не играет (HEVC без расширения и т.п.), предпросмотр играет через
+копию H.264 720p в `%LOCALAPPDATA%\MeowsCut\proxies` с пределом кэша (ADR-54).
 Подробности — в [docs/09-PROGRESS.md](docs/09-PROGRESS.md), решения — в [docs/08-DECISIONS.md](docs/08-DECISIONS.md).

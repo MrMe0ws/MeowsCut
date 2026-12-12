@@ -539,6 +539,15 @@
   <data name="PlayerUnavailable" xml:space="preserve">
     <value>Система не открыла это видео — показываю кадры из FFmpeg</value>
   </data>
+  <data name="ProxyPreparing" xml:space="preserve">
+    <value>Windows сама не играет {0} — готовлю копию для просмотра: {1}%</value>
+  </data>
+  <data name="ProxyPreparingQueue" xml:space="preserve">
+    <value>Готовлю копии для просмотра: {0} из {1}, {2}%</value>
+  </data>
+  <data name="ProxyPreparingHint" xml:space="preserve">
+    <value>Копия H.264 720p только для просмотра, экспорт берёт оригинал. Пока она готовится, видны отдельные кадры</value>
+  </data>
   <data name="FieldQuality" xml:space="preserve">
     <value>Качество</value>
   </data>
@@ -666,7 +675,7 @@
     <value>Пресеты перечитаны</value>
   </data>
   <data name="CacheCleared" xml:space="preserve">
-    <value>Кэш кадров очищен</value>
+    <value>Кэш кадров и копий для просмотра очищен</value>
   </data>
   <data name="OpenPresetsFolder" xml:space="preserve">
     <value>Папка пресетов</value>

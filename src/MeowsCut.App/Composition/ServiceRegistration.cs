@@ -15,6 +15,7 @@ using MeowsCut.Ffmpeg.Audio;
 using MeowsCut.Ffmpeg.Execution;
 using MeowsCut.Ffmpeg.Planning;
 using MeowsCut.Ffmpeg.Probing;
+using MeowsCut.Ffmpeg.Proxies;
 using MeowsCut.Ffmpeg.Rendering;
 using MeowsCut.Ffmpeg.Temp;
 using MeowsCut.Ffmpeg.Thumbnails;
@@ -54,6 +55,7 @@ public static class ServiceRegistration
         services.AddSingleton<ISilenceDetector, FfmpegSilenceDetector>();
         services.AddSingleton<IThumbnailService, FfmpegThumbnailService>();
         services.AddSingleton<IWaveformService, FfmpegWaveformService>();
+        services.AddSingleton<IPreviewProxyService, FfmpegPreviewProxyService>();
         services.AddSingleton<INoiseReducer, FfmpegNoiseReducer>();
         services.AddSingleton<IExportPlanner, FfmpegExportPlanner>();
         services.AddSingleton<ITempWorkspaceFactory, TempWorkspaceFactory>();

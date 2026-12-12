@@ -20,6 +20,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IMediaToolsetLocator _locator;
     private readonly IMediaToolsetProvider _toolsetProvider;
     private readonly IThumbnailService _thumbnails;
+    private readonly IPreviewProxyService _proxies;
+
     private readonly IPresetProvider _presets;
     private readonly IFileDialogService _fileDialogs;
     private readonly IShellIntegration _shell;
@@ -33,6 +35,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         IMediaToolsetLocator locator,
         IMediaToolsetProvider toolsetProvider,
         IThumbnailService thumbnails,
+        IPreviewProxyService proxies,
         IPresetProvider presets,
         IFileDialogService fileDialogs,
         IShellIntegration shell,
@@ -45,6 +48,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _locator = locator;
         _toolsetProvider = toolsetProvider;
         _thumbnails = thumbnails;
+        _proxies = proxies;
         _presets = presets;
         _fileDialogs = fileDialogs;
         _shell = shell;
@@ -225,6 +229,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void ClearThumbnailCache()
     {
         _thumbnails.TrimCache(0);
+        _proxies.TrimCache(0, TimeSpan.Zero);
+
         Status = Strings.CacheCleared;
     }
 }

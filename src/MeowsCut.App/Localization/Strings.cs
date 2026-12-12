@@ -357,6 +357,12 @@ public static class Strings
 
     public static string PlayerUnavailable => Get(nameof(PlayerUnavailable));
 
+    public static string ProxyPreparing => Get(nameof(ProxyPreparing));
+
+    public static string ProxyPreparingQueue => Get(nameof(ProxyPreparingQueue));
+
+    public static string ProxyPreparingHint => Get(nameof(ProxyPreparingHint));
+
 
     public static string FieldQuality => Get(nameof(FieldQuality));
 
